@@ -1,64 +1,61 @@
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
-import { redirect } from 'next/navigation';
-import type { UserRole } from '@prisma/client';
+// Auth session utilities - stubbed for MVP demo mode
+// Re-enable with real NextAuth when authentication is needed
 
 export async function getSession() {
-  return await getServerSession(authOptions);
+  // Return mock session for MVP demo
+  return {
+    user: {
+      id: 'demo-user',
+      email: 'sarah@acme.inc',
+      firstName: 'Sarah',
+      lastName: 'Wilson',
+      role: 'RECRUITER' as const,
+      organizationId: 'demo-org',
+      organizationName: 'Acme Inc.',
+    },
+  };
 }
 
 export async function requireAuth() {
-  const session = await getSession();
-  if (!session) {
-    redirect('/login');
-  }
-  return session;
+  return getSession();
 }
 
-export async function requireRole(...roles: UserRole[]) {
-  const session = await requireAuth();
-  if (!roles.includes(session.user.role)) {
-    redirect('/unauthorized');
-  }
-  return session;
+export async function requireRole(..._roles: string[]) {
+  return getSession();
 }
 
 export async function requireOrganization() {
-  const session = await requireAuth();
-  if (!session.user.organizationId) {
-    redirect('/login');
-  }
-  return session;
+  return getSession();
 }
 
-export function isCompanyRole(role: UserRole): boolean {
+export function isCompanyRole(role: string): boolean {
   return ['SUPER_ADMIN', 'COMPANY_ADMIN', 'RECRUITER', 'HIRING_MANAGER', 'INTERVIEWER'].includes(role);
 }
 
-export function isCandidateRole(role: UserRole): boolean {
+export function isCandidateRole(role: string): boolean {
   return role === 'CANDIDATE';
 }
 
-export function canManageJobs(role: UserRole): boolean {
+export function canManageJobs(role: string): boolean {
   return ['SUPER_ADMIN', 'COMPANY_ADMIN', 'RECRUITER', 'HIRING_MANAGER'].includes(role);
 }
 
-export function canManageCandidates(role: UserRole): boolean {
+export function canManageCandidates(role: string): boolean {
   return ['SUPER_ADMIN', 'COMPANY_ADMIN', 'RECRUITER', 'HIRING_MANAGER'].includes(role);
 }
 
-export function canMakeHiringDecisions(role: UserRole): boolean {
+export function canMakeHiringDecisions(role: string): boolean {
   return ['SUPER_ADMIN', 'COMPANY_ADMIN', 'RECRUITER', 'HIRING_MANAGER'].includes(role);
 }
 
-export function canViewInsights(role: UserRole): boolean {
+export function canViewInsights(role: string): boolean {
   return ['SUPER_ADMIN', 'COMPANY_ADMIN', 'RECRUITER', 'HIRING_MANAGER'].includes(role);
 }
 
-export function canManageAssessments(role: UserRole): boolean {
+export function canManageAssessments(role: string): boolean {
   return ['SUPER_ADMIN', 'COMPANY_ADMIN', 'RECRUITER', 'HIRING_MANAGER'].includes(role);
 }
 
-export function canSubmitFeedback(role: UserRole): boolean {
+export function canSubmitFeedback(role: string): boolean {
   return ['SUPER_ADMIN', 'COMPANY_ADMIN', 'RECRUITER', 'HIRING_MANAGER', 'INTERVIEWER'].includes(role);
 }

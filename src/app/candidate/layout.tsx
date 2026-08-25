@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Sparkles, LayoutDashboard, Briefcase, BookOpen, Calendar, Settings } from 'lucide-react';
-import { useSession, signOut } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { Avatar } from '@/components/ui/avatar';
 
@@ -23,7 +22,6 @@ export default function CandidateLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { data: session } = useSession();
 
   return (
     <div className="flex min-h-screen flex-col bg-[hsl(var(--background))]">
@@ -58,13 +56,11 @@ export default function CandidateLayout({
           </nav>
 
           <div className="flex items-center gap-4 ml-4 pl-4 border-l border-[hsl(var(--border))]">
-            <button onClick={() => signOut({ callbackUrl: '/login' })}>
-              <Avatar 
-                firstName={session?.user?.firstName} 
-                lastName={session?.user?.lastName} 
-                className="cursor-pointer hover:ring-2 hover:ring-[hsl(var(--ring))] hover:ring-offset-2 transition-all"
-              />
-            </button>
+            <Avatar 
+              firstName="Alex" 
+              lastName="Johnson" 
+              className="cursor-pointer hover:ring-2 hover:ring-[hsl(var(--ring))] hover:ring-offset-2 transition-all"
+            />
           </div>
         </div>
       </header>

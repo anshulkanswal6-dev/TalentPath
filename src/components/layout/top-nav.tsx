@@ -5,12 +5,9 @@ import { Bell, Search, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar } from '@/components/ui/avatar';
-import { useSession, signOut } from 'next-auth/react';
 import { isDemoMode } from '@/lib/utils';
 
 export function TopNav() {
-  const { data: session } = useSession();
-
   return (
     <header className="flex h-[var(--topnav-height)] items-center justify-between border-b border-[hsl(var(--border))] bg-[hsl(var(--card))] px-6">
       <div className="flex items-center gap-4 flex-1">
@@ -41,16 +38,14 @@ export function TopNav() {
 
         <div className="flex items-center gap-3 border-l border-[hsl(var(--border))] pl-4">
           <div className="hidden md:flex flex-col items-end">
-            <span className="text-sm font-medium leading-none">{session?.user?.firstName} {session?.user?.lastName}</span>
-            <span className="text-xs text-[hsl(var(--foreground-muted))] mt-1">{session?.user?.organizationName}</span>
+            <span className="text-sm font-medium leading-none">Sarah Wilson</span>
+            <span className="text-xs text-[hsl(var(--foreground-muted))] mt-1">Acme Inc.</span>
           </div>
-          <button onClick={() => signOut({ callbackUrl: '/login' })}>
-            <Avatar 
-              firstName={session?.user?.firstName} 
-              lastName={session?.user?.lastName} 
-              className="cursor-pointer hover:ring-2 hover:ring-[hsl(var(--ring))] hover:ring-offset-2 transition-all"
-            />
-          </button>
+          <Avatar 
+            firstName="Sarah" 
+            lastName="Wilson" 
+            className="cursor-pointer hover:ring-2 hover:ring-[hsl(var(--ring))] hover:ring-offset-2 transition-all"
+          />
         </div>
       </div>
     </header>

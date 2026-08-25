@@ -1,135 +1,147 @@
 'use client';
 
 import * as React from 'react';
-import { signIn } from 'next-auth/react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Sparkles } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Sparkles, Building2, User, ArrowRight, Briefcase, Users, BookOpen, LineChart } from 'lucide-react';
 
 export default function LoginPage() {
-  return (
-    <React.Suspense fallback={<div className="min-h-screen bg-[hsl(var(--background))]" />}>
-      <LoginForm />
-    </React.Suspense>
-  );
-}
-
-function LoginForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl');
+  const [hoveredRole, setHoveredRole] = React.useState<'recruiter' | 'candidate' | null>(null);
 
-  const [email, setEmail] = React.useState('');
-  const [password, setPassword] = React.useState('');
-  const [error, setError] = React.useState('');
-  const [isLoading, setIsLoading] = React.useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setIsLoading(true);
-
-    try {
-      const result = await signIn('credentials', {
-        redirect: false,
-        email,
-        password,
-      });
-
-      if (result?.error) {
-        setError('Invalid email or password');
-      } else {
-        // If login successful, we would normally fetch the session here 
-        // to check the role and redirect accordingly.
-        // For simplicity, we just redirect to the callbackUrl or the dashboard.
-        // In a real app we'd decode the JWT or fetch /api/auth/session
-        router.push(callbackUrl || '/company/dashboard');
-        router.refresh();
-      }
-    } catch (err) {
-      setError('An error occurred during login');
-    } finally {
-      setIsLoading(false);
+  const handleRoleSelect = (role: 'recruiter' | 'candidate') => {
+    if (role === 'recruiter') {
+      router.push('/company/dashboard');
+    } else {
+      router.push('/candidate/dashboard');
     }
   };
 
-  const autofill = (e: string, p: string) => {
-    setEmail(e);
-    setPassword(p);
-  };
-
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[hsl(var(--background))] p-4">
-      <div className="w-full max-w-md space-y-8 animate-fade-in">
-        <div className="flex flex-col items-center justify-center space-y-2 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]">
-            <Sparkles className="h-6 w-6" />
+    <div className="flex min-h-screen items-center justify-center bg-[hsl(var(--background))] p-4 overflow-hidden relative">
+      {/* Background decorative elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[hsl(var(--accent)/0.04)] blur-3xl" />
+        <div className="absolute -bottom-32 -left-32 w-[500px] h-[500px] rounded-full bg-[hsl(var(--accent)/0.03)] blur-3xl" />
+        <div className="absolute top-1/4 left-1/4 w-64 h-64 rounded-full bg-[hsl(var(--info)/0.03)] blur-3xl" />
+      </div>
+
+      <div className="w-full max-w-3xl space-y-10 animate-fade-in relative z-10">
+        {/* Branding header */}
+        <div className="flex flex-col items-center justify-center space-y-4 text-center">
+          <div className="relative">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-lg shadow-[hsl(var(--primary)/0.15)]">
+              <Sparkles className="h-7 w-7" />
+            </div>
+            <div className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-[hsl(var(--accent))] animate-pulse" />
           </div>
-          <h1 className="text-3xl font-serif font-semibold tracking-tight">TalentPath</h1>
-          <p className="text-sm text-[hsl(var(--foreground-muted))]">
-            AI-powered talent acquisition, rebuilt.
-          </p>
+          <div>
+            <h1 className="text-4xl font-serif font-semibold tracking-tight">TalentPath</h1>
+            <p className="text-[hsl(var(--foreground-muted))] mt-2 text-base max-w-md mx-auto">
+              AI-powered talent acquisition, rebuilt. Source, engage, evaluate and hire — from one intelligent workspace.
+            </p>
+          </div>
         </div>
 
-        <Card className="border-[hsl(var(--border))] shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-xl">Welcome back</CardTitle>
-            <CardDescription>Enter your credentials to access your workspace</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <div className="rounded-md bg-[hsl(var(--destructive-light))] p-3 text-sm text-[hsl(var(--destructive))]">
-                  {error}
+        {/* Role selection cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {/* Recruiter Card */}
+          <button
+            onClick={() => handleRoleSelect('recruiter')}
+            onMouseEnter={() => setHoveredRole('recruiter')}
+            onMouseLeave={() => setHoveredRole(null)}
+            className="group relative overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 text-left transition-all duration-300 hover:border-[hsl(var(--accent)/0.4)] hover:shadow-xl hover:shadow-[hsl(var(--accent)/0.06)] hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] cursor-pointer"
+          >
+            {/* Gradient overlay on hover */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[hsl(var(--accent)/0.04)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-5">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--accent-light))] text-[hsl(var(--accent))] group-hover:scale-110 transition-transform duration-300">
+                  <Building2 className="h-6 w-6" />
                 </div>
-              )}
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="name@company.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[hsl(var(--background-secondary))] group-hover:bg-[hsl(var(--accent))] group-hover:text-white transition-all duration-300">
+                  <ArrowRight className="h-4 w-4" />
+                </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-              <Button type="submit" className="w-full" isLoading={isLoading}>
-                Sign In
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
 
-        {process.env.NEXT_PUBLIC_APP_NAME && (
-          <div className="rounded-lg border border-dashed border-[hsl(var(--border-strong))] p-4 text-center text-sm">
-            <p className="font-medium mb-2">Demo Accounts</p>
-            <div className="flex flex-wrap justify-center gap-2">
-              <Button variant="outline" size="sm" onClick={() => autofill('sarah@acme.inc', 'password123')}>
-                Recruiter
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => autofill('david@acme.inc', 'password123')}>
-                Hiring Manager
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => autofill('alex@example.com', 'password123')}>
-                Candidate
-              </Button>
+              <h2 className="text-xl font-serif font-semibold tracking-tight mb-2">
+                Enter as Recruiter
+              </h2>
+              <p className="text-sm text-[hsl(var(--foreground-muted))] mb-5 leading-relaxed">
+                Access the full hiring platform — manage jobs, review candidates, run assessments, and leverage AI insights.
+              </p>
+
+              {/* Feature pills */}
+              <div className="flex flex-wrap gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[hsl(var(--background-secondary))] px-3 py-1 text-xs font-medium text-[hsl(var(--foreground-secondary))]">
+                  <Briefcase className="h-3 w-3" /> Job Management
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[hsl(var(--background-secondary))] px-3 py-1 text-xs font-medium text-[hsl(var(--foreground-secondary))]">
+                  <Users className="h-3 w-3" /> Candidates
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[hsl(var(--background-secondary))] px-3 py-1 text-xs font-medium text-[hsl(var(--foreground-secondary))]">
+                  <LineChart className="h-3 w-3" /> Analytics
+                </span>
+              </div>
             </div>
+          </button>
+
+          {/* Candidate Card */}
+          <button
+            onClick={() => handleRoleSelect('candidate')}
+            onMouseEnter={() => setHoveredRole('candidate')}
+            onMouseLeave={() => setHoveredRole(null)}
+            className="group relative overflow-hidden rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 text-left transition-all duration-300 hover:border-[hsl(var(--info)/0.4)] hover:shadow-xl hover:shadow-[hsl(var(--info)/0.06)] hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] cursor-pointer"
+          >
+            {/* Gradient overlay on hover */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[hsl(var(--info)/0.04)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-5">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[hsl(var(--info-light))] text-[hsl(var(--info))] group-hover:scale-110 transition-transform duration-300">
+                  <User className="h-6 w-6" />
+                </div>
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[hsl(var(--background-secondary))] group-hover:bg-[hsl(var(--info))] group-hover:text-white transition-all duration-300">
+                  <ArrowRight className="h-4 w-4" />
+                </div>
+              </div>
+
+              <h2 className="text-xl font-serif font-semibold tracking-tight mb-2">
+                Enter as Candidate
+              </h2>
+              <p className="text-sm text-[hsl(var(--foreground-muted))] mb-5 leading-relaxed">
+                Explore your career dashboard — track applications, take assessments, access learning paths, and get AI guidance.
+              </p>
+
+              {/* Feature pills */}
+              <div className="flex flex-wrap gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[hsl(var(--background-secondary))] px-3 py-1 text-xs font-medium text-[hsl(var(--foreground-secondary))]">
+                  <Briefcase className="h-3 w-3" /> Applications
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[hsl(var(--background-secondary))] px-3 py-1 text-xs font-medium text-[hsl(var(--foreground-secondary))]">
+                  <BookOpen className="h-3 w-3" /> Learning
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[hsl(var(--background-secondary))] px-3 py-1 text-xs font-medium text-[hsl(var(--foreground-secondary))]">
+                  <Sparkles className="h-3 w-3" /> AI Copilot
+                </span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        {/* Footer */}
+        <div className="text-center space-y-3">
+          <div className="inline-flex items-center rounded-full border border-dashed border-[hsl(var(--border-strong))] px-4 py-1.5 text-xs text-[hsl(var(--foreground-muted))]">
+            <span className="relative flex h-2 w-2 mr-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[hsl(var(--success))] opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[hsl(var(--success))]"></span>
+            </span>
+            MVP Demo Mode — No authentication required
           </div>
-        )}
+          <p className="text-xs text-[hsl(var(--foreground-faint))]">
+            Select a role above to explore the platform with sample data.
+          </p>
+        </div>
       </div>
     </div>
   );
